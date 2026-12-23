@@ -1,0 +1,10 @@
+﻿# Works on Cloudflare Pages and Netlify. Other hosts: set the same headers in their config.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

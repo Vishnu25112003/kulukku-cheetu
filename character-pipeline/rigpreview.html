@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { buildRig } from '/rig.js'
+const q = new URLSearchParams(location.search)
+const phase = +(q.get('t') ?? 0.25)
+window.ready = (async () => {
+  const { root, mesh, clips, mouthVerts } = await buildRig('/out/simp-high.glb')
+  const PW = 260, PH = 420, cols = clips.length + 2
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(PW * cols, PH); document.body.appendChild(r.domElement)
+  r.setScissorTest(true)
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#fff4d6')
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9)); const d = new THREE.DirectionalLight(0xffffff, 1.2); d.position.set(2, 3, 4); scene.add(d)
+  scene.add(root)
+  const mixer = new THREE.AnimationMixer(root)
+  const view = q.get('view') || 'front'
+  const cam = new THREE.PerspectiveCamera(40, PW / PH, 0.05, 50)
+  const place = () => { if (view === 'side') { cam.position.set(4.6, 1.15, 1.2) } else if (view === 'top') { cam.position.set(0, 4.5, 2.5) } else if (view === 'upper') { cam.position.set(0, 1.45, 2.3); cam.lookAt(0, 1.4, 0); return } else cam.position.set(0, 1.15, 4.6); cam.lookAt(0, 1.1, 0) }
+  clips.forEach((c, i) => {
+    mixer.stopAllAction(); mixer.clipAction(c).reset().play(); mixer.setTime(c.duration * phase)
+    place(); r.setViewport(i * PW, 0, PW, PH); r.setScissor(i * PW, 0, PW, PH); r.render(scene, cam)
+  })
+  mixer.stopAllAction(); mixer.clipAction(clips[0]).reset().play(); mixer.setTime(0)
+  const face = new THREE.PerspectiveCamera(30, PW / PH, 0.01, 10); face.position.set(0, 1.84, 0.5); face.lookAt(0, 1.84, 0)
+  ;[0, 1].forEach((v, k) => { mesh.morphTargetInfluences[0] = v; const x = (clips.length + k) * PW; r.setViewport(x, 0, PW, PH); r.setScissor(x, 0, PW, PH); r.render(scene, face) })
+  return { clips: clips.map((c) => c.name), mouthVerts, bones: mesh.skeleton.bones.length }
+})()
+</script></body></html>

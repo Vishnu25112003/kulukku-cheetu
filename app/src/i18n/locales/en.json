@@ -1,0 +1,75 @@
+{
+  "language": {
+    "title": "Choose your language"
+  },
+  "landing": {
+    "title": "Can't decide?",
+    "line1": "Hi there! I'm here to help you decide.",
+    "line2": "Can't decide? Write each option on a paper.",
+    "line3": "The papers spin in my machine and one pops out. That's your answer!",
+    "start": "Let's start",
+    "skip": "Skip",
+    "tap": "Tap to begin"
+  },
+  "write": {
+    "title": "Write your options",
+    "add": "Add paper",
+    "type": "Type",
+    "draw": "Write by hand",
+    "placeholder": "Write your option",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "minTwo": "Add at least 2 papers to continue",
+    "continue": "Go to the machine",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "pen": "Pen",
+    "eraser": "Eraser",
+    "hint": "Tap \"Add paper\" to write your first option"
+  },
+  "machine": {
+    "dragHint": "Drag each paper into the machine",
+    "spinHint": "Turn the knob or shake your phone!",
+    "shakePrompt": "Allow motion access to spin by shaking",
+    "allow": "Allow",
+    "back": "Back to papers",
+    "needTwo": "Drag at least 2 papers into the machine to spin",
+    "spinHintKnob": "Turn the knob to spin!",
+    "spin": "Spin",
+    "addAll": "Put all papers in"
+  },
+  "result": {
+    "answer": "This is your answer!",
+    "final": "This is the final answer!",
+    "spinAgain": "Spin again",
+    "removeAndSpin": "Remove and spin again",
+    "startFresh": "Start fresh",
+    "share": "Share"
+  },
+  "share": {
+    "title": "My answer"
+  },
+  "settings": {
+    "music": "Music",
+    "sfx": "Sound effects",
+    "language": "Language",
+    "largeText": "Larger text"
+  },
+  "warnings": {
+    "crowded": "The machine is getting full! You can still add more papers."
+  },
+  "reactions": {
+    "spin": "Here we go!",
+    "drop": "Ooh, something is coming out!",
+    "reveal": "And the answer is...",
+    "again": "Let's try again!"
+  },
+  "install": {
+    "button": "Install app",
+    "ios": "To install: tap Share, then \"Add to Home Screen\""
+  },
+  "loading": {
+    "text": "Loading..."
+  }
+}

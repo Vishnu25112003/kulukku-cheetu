@@ -1,0 +1,657 @@
+﻿/*
+ * Chit Pick look: a red gumball machine on a wooden counter against a bottle-green shop wall.
+ * The wall is this page's background (the 3D canvases are transparent over it); text sits on
+ * paper slips; marigold is the one action colour.
+ */
+:root {
+  --wall: #17332d;
+  --wall-lit: #24483f;
+  --wall-deep: #0c1f1b;
+  --enamel: #b0122c;
+  --marigold: #f2b33d;
+  --marigold-deep: #c98a16;
+  --paper: #fbfaf6;
+  /* handmade cotton paper (scripts/handmade-paper.html), multiplied over each paper's tint */
+  --handmade: url('/textures/handmade-paper.jpg');
+  --paper-edge: #e2d4b9;
+  --ink: #211c16;
+  --ink-soft: #5b5045;
+  --on-wall: #efe6d3;
+  --on-wall-soft: #b9c7bd;
+  --tap: 48px;
+  --display:
+    'Baloo 2', 'Baloo Thambi 2', 'Baloo Tammudu 2', 'Baloo Chettan 2', 'Baloo Tamma 2',
+    system-ui, sans-serif;
+  --body:
+    'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans Telugu',
+    'Noto Sans Malayalam', 'Noto Sans Kannada', system-ui, sans-serif;
+  /* cotton-paper grain, multiplied over paper colours */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  /* painted shop wall: lamp-lit in the middle, falling off to the corners */
+  background:
+    radial-gradient(120% 70% at 50% 28%, var(--wall-lit) 0%, var(--wall) 48%, var(--wall-deep) 100%)
+      fixed,
+    var(--wall);
+  color: var(--on-wall);
+  font-family: var(--body);
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  /* plaster texture over the whole wall */
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--grain);
+  opacity: 0.6;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+#root {
+  position: relative;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 6vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  margin: 0;
+  color: var(--on-wall);
+  text-wrap: balance;
+}
+p {
+  text-align: center;
+  max-width: 36ch;
+  line-height: 1.55;
+  color: var(--on-wall-soft);
+  text-wrap: pretty;
+}
+
+/* ---------- buttons ---------- */
+button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  /* marigold enamel key: lit top edge, darker lip at the bottom */
+  background: linear-gradient(to bottom, #f7c45c, var(--marigold) 55%, #e9a52c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -3px 0 var(--marigold-deep),
+    0 8px 16px -8px rgb(0 0 0 / 0.75);
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    opacity 140ms;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 var(--marigold-deep),
+    0 4px 8px -6px rgb(0 0 0 / 0.75);
+}
+button:focus-visible {
+  outline: 3px solid var(--on-wall);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* secondary: a paper slip */
+button.off {
+  background: var(--paper) var(--handmade) center / 380px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  box-shadow:
+    inset 0 -2px 0 var(--paper-edge),
+    0 8px 16px -10px rgb(0 0 0 / 0.75);
+}
+button.off:active:not(:disabled) {
+  box-shadow:
+    inset 0 -1px 0 var(--paper-edge),
+    0 4px 8px -6px rgb(0 0 0 / 0.75);
+}
+button.big {
+  min-height: 60px;
+  padding: 0 44px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border-radius: 18px;
+}
+button.link {
+  min-height: 44px;
+  background: none;
+  box-shadow: none;
+  color: var(--on-wall-soft);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.small {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+  button.link:hover {
+    color: var(--on-wall);
+  }
+}
+
+/* ---------- handmade paper slips (shared) ----------
+ * The sheet is a layer behind the content, torn by the #deckle SVG filter in index.html, so only
+ * the edges fray and the text stays sharp. Its shadow follows the torn outline, not a rectangle.
+ */
+.bubble,
+.hint,
+.modal-card,
+.paper-card,
+.lang-grid button {
+  color: var(--ink);
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+}
+.paper-card,
+.modal-card,
+.lang-grid button {
+  position: relative;
+}
+.bubble::before,
+.hint::before,
+.modal-card::before,
+.paper-card::before,
+.lang-grid button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper-tint, var(--paper)) var(--handmade) center / 380px;
+  background-blend-mode: multiply;
+  filter: url(#deckle) drop-shadow(0 1px 1px rgb(0 0 0 / 0.22))
+    drop-shadow(0 10px 12px rgb(0 0 0 / 0.32));
+}
+
+/* ---------- language ---------- */
+.screen {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: min(100%, 420px);
+}
+/* each language is a paper chit laid on the counter */
+.lang-grid button {
+  min-height: 76px;
+  font-size: 1.45rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transform: rotate(var(--tilt, 0deg));
+}
+.lang-grid button:nth-child(1) {
+  --tilt: -1.2deg;
+}
+.lang-grid button:nth-child(2) {
+  --tilt: 0.8deg;
+}
+.lang-grid button:nth-child(3) {
+  --tilt: 0.6deg;
+}
+.lang-grid button:nth-child(4) {
+  --tilt: -0.9deg;
+}
+.lang-grid button:nth-child(5) {
+  --tilt: -0.5deg;
+}
+.lang-grid button:nth-child(6) {
+  --tilt: 1.1deg;
+}
+.lang-grid button:active {
+  transform: rotate(0deg) scale(0.97);
+}
+
+/* ---------- settings ---------- */
+.settings-bar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgb(8 22 19 / 0.55);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgb(239 230 211 / 0.08);
+  z-index: 10;
+}
+.settings-bar button {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-wall);
+}
+.settings-bar button svg {
+  width: 22px;
+  height: 22px;
+}
+.settings-bar button.off {
+  background: transparent;
+  color: var(--on-wall-soft);
+  opacity: 0.6;
+  box-shadow: none;
+}
+.settings-bar button[aria-pressed='true'] {
+  background: rgb(239 230 211 / 0.1);
+}
+
+/* ---------- landing ---------- */
+.landing {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+.landing-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+.bubble {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 64px);
+  left: 16px;
+  right: 16px;
+  margin: 0 auto;
+  max-width: 420px;
+  min-height: 3.6em;
+  padding: 14px 18px 16px;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  transform: rotate(-0.6deg);
+}
+.tap-overlay {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 64px;
+  font-size: 1.2rem;
+}
+.tap-overlay:active:not(:disabled) {
+  transform: translateX(-50%) translateY(1px) scale(0.98);
+}
+.landing-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 48px 16px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  /* the counter's shadow, so buttons sit on something */
+  background: linear-gradient(to top, rgb(8 18 15 / 0.85), transparent);
+}
+
+/* ---------- write ---------- */
+.write {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: calc(max(10px, env(safe-area-inset-top)) + 56px) 16px
+    max(16px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.write-canvas {
+  flex: none;
+  width: 100%;
+  /* react-three-fiber sets height: 100% inline on its wrapper, so this needs !important */
+  height: 20dvh !important;
+}
+.write > p {
+  margin: 0;
+}
+.paper-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px 4px 12px;
+  width: min(100%, 440px);
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.paper-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 3px;
+  animation: fold-in 0.45s var(--ease-out);
+  transform-origin: top center;
+}
+.paper-card:nth-child(odd) {
+  transform: rotate(-0.4deg);
+}
+.paper-card:nth-child(even) {
+  transform: rotate(0.35deg);
+}
+.paper-preview {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.paper-preview img {
+  height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+/* edit / delete on a chit: quiet ink buttons */
+.paper-card button.small {
+  background: rgb(33 28 22 / 0.07);
+  color: var(--ink);
+  box-shadow: none;
+  font-family: var(--body);
+  font-weight: 600;
+}
+.paper-card button.small.off {
+  color: var(--enamel);
+}
+.paper-card button.small:focus-visible {
+  outline-color: var(--ink);
+}
+@keyframes fold-in {
+  0% {
+    transform: translateY(-6px) scaleY(0.4);
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.write-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.write-actions p {
+  margin: 0;
+}
+
+/* ---------- editor (a sheet of paper) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgb(5 14 12 / 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+  animation: fade 180ms ease-out;
+}
+.modal-card {
+  border-radius: 4px;
+  padding: 18px;
+  width: min(100%, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+  animation: sheet-in 260ms var(--ease-out);
+}
+.modal-card button:focus-visible {
+  outline-color: var(--ink);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(16px) scale(0.97);
+    opacity: 0;
+  }
+}
+.seg {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.modal-card .seg button.off {
+  box-shadow: inset 0 0 0 1.5px var(--paper-edge);
+}
+.paper-input {
+  width: 100%;
+  min-height: 150px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 36px;
+  color: var(--ink);
+  background: transparent;
+  resize: none;
+}
+.paper-input::placeholder {
+  color: rgb(33 28 22 / 0.4);
+}
+.paper-input:focus-visible {
+  outline: 2px solid rgb(33 28 22 / 0.3);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+.hand-canvas {
+  width: 100%;
+  background: rgb(255 255 255 / 0.35);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--paper-edge);
+  touch-action: none;
+}
+
+/* ---------- machine ---------- */
+.machine {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.machine-guide {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: calc(max(10px, env(safe-area-inset-top)) + 56px) 16px 0;
+}
+.guide-canvas {
+  flex: none;
+  width: 80px !important;
+  height: 100px !important;
+}
+.hint {
+  position: relative;
+  border-radius: 4px;
+  padding: 10px 14px;
+  line-height: 1.45;
+  transform: rotate(-0.5deg);
+}
+.machine-canvas {
+  flex: 1;
+  min-height: 0;
+}
+.machine-footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgb(8 18 15 / 0.9), rgb(8 18 15 / 0.6) 70%, transparent);
+}
+.machine-footer p {
+  margin: 0;
+  color: var(--on-wall);
+}
+
+/* ---------- result ---------- */
+.result {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+.result-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+.result-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 40px 16px max(16px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  animation: sheet-in 320ms var(--ease-out);
+}
+.result-actions::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 180px;
+  background: linear-gradient(to top, rgb(8 18 15 / 0.85), transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.result-actions button {
+  min-height: 52px;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.install-hint {
+  margin: 0;
+  padding: 0 16px;
+  font-size: 0.85rem;
+}
+
+/* ---------- loading ---------- */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(120% 70% at 50% 28%, var(--wall-lit), var(--wall) 48%, var(--wall-deep));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.loading p {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: var(--on-wall);
+  margin: 0;
+}
+.loading-bar {
+  width: min(70%, 260px);
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(239 230 211 / 0.12);
+  overflow: hidden;
+}
+.loading-bar > div {
+  height: 100%;
+  background: var(--marigold);
+  border-radius: inherit;
+  transition: width 0.2s;
+}
+
+html.large-text {
+  font-size: 125%;
+}
+@media (min-width: 900px) {
+  .write-canvas {
+    height: 26dvh !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-card,
+  .modal,
+  .modal-card,
+  .result-actions {
+    animation: none;
+  }
+  button {
+    transition: none;
+  }
+}

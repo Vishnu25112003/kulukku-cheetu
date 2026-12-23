@@ -1,0 +1,5 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { exportRig } from '/rig.js'
+window.ready = (async () => ({ high: await exportRig('/out/simp-high.glb', 'rig-high.glb'), low: await exportRig('/out/simp-low.glb', 'rig-low.glb') }))()
+</script>

@@ -1,0 +1,21 @@
+node_modules
+dist
+*.log
+.DS_Store
+.vercel
+.env*
+.claude/settings.local.json
+
+# build outputs (regenerate with the pipeline scripts)
+machine-pipeline/out/
+character-pipeline/out-host/
+character-pipeline/quaternius-women/*.png
+
+# previous character: supplied model, licence not cleared for a public repo
+character-pipeline/old-character/
+
+# only the outfit the app uses is kept; the rest of the CC0 pack is on quaternius.com
+character-pipeline/quaternius-women/Adventurer.gltf
+character-pipeline/quaternius-women/Formal.gltf
+character-pipeline/quaternius-women/Suit.gltf
+character-pipeline/quaternius-women/Worker.gltf

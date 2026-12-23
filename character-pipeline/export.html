@@ -1,0 +1,41 @@
+<!doctype html><html><body>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
+const HEIGHT = 2.1
+const dir = '/model/WhiteWeddingDressGirl.fbm/WhiteWeddingDressGirl_01_'
+const img = (n) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dir + n + '.jpg' })
+function tex(draw, size, srgb) {
+  const c = document.createElement('canvas'); c.width = c.height = size
+  draw(c.getContext('2d', { willReadFrequently: true }), size)
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.userData.mimeType = 'image/jpeg'
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+window.build = async (size) => {
+  const fbx = await new FBXLoader().loadAsync('/model/WhiteWeddingDressGirl.fbx') // textures loaded separately below
+  const src = fbx.getObjectByProperty('isMesh', true)
+  const geo = src.geometry.clone()
+  src.updateWorldMatrix(true, false); geo.applyMatrix4(src.matrixWorld)
+  geo.rotateY(-Math.PI / 2) // model faces +X; app expects +Z (towards camera)
+  geo.computeBoundingBox(); const b = geo.boundingBox
+  const s = HEIGHT / (b.max.y - b.min.y)
+  geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.scale(s, s, s)
+  for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k)
+  geo.clearGroups()
+  const [base, normal] = await Promise.all(['basecolor', 'normal'].map(img))
+  // FBX UVs are flipped vs glTF? FBXLoader textures use flipY=true; glTF textures use flipY=false -> flip uv.y
+  const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
+  const map = tex((g, n) => g.drawImage(base, 0, 0, n, n), size, true)
+  const normalMap = tex((g, n) => g.drawImage(normal, 0, 0, n, n), size, false)
+  const mat = new THREE.MeshStandardMaterial({ name: 'WhiteWeddingDressGirl', map, normalMap, roughness: 0.7, metalness: 0 })
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'WhiteWeddingDressGirl'
+  const root = new THREE.Group(); root.name = 'Character'; root.add(mesh)
+  const glb = await new GLTFExporter().parseAsync(root, { binary: true })
+  await fetch('/save/raw-' + size + '.glb', { method: 'POST', body: glb })
+  return { bytes: glb.byteLength, tris: geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3, scale: s }
+}
+window.loaded = true
+</script></body></html>
